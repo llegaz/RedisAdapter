@@ -367,11 +367,15 @@ class RedisAdapter implements LoggerAwareInterface
         if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
             $debug = PHP_EOL . $t->getTraceAsString();
         }
-        $this->lastErrorMsg = $t->getMessage() . $debug . PHP_EOL;
+        /**
+         * @todo sprintf this
+         */
+        $this->lastErrorMsg = $debug . PHP_EOL . PHP_EOL .
+            $t::class . ' was thrown at ' . $t->getFile() .
+            ' line ' . $t->getLine() . PHP_EOL . $t->getMessage();
 
         if ($this->logger) {
-            $this->logger->log('Error', $t->getMessage(), $t->getTraceAsString());
-            //$this->logger->error($t->getMessage(), $t->getTrace());
+            $this->logger->log('Error', $this->lastErrorMsg);
         }
     }
 

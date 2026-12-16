@@ -14,7 +14,7 @@ It will use preferably [PHP Redis](https://github.com/phpredis/phpredis/) if ava
 
 This class settles base for other projects based on it (PSR-6 and PSR-16 Cache systems and so on)
 
-![Redis Adapter project class diagram](./devtools/classes_diagram.png)
+![Redis Adapter project class diagram](./devtools/redis_adapter_dark.svg)
 
 
 ## Install
