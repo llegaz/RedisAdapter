@@ -51,7 +51,7 @@ interface RedisClientInterface
     * @param int $ttl
      * @return int|bool
      */
-    public function expire($key, $ttl): int|bool;
+    public function expire($key, $ttl): mixed;
 
     /**
     * @param string $key
@@ -72,7 +72,7 @@ interface RedisClientInterface
     * @param string $field
      * @return int|bool
      */
-    public function hexists($key, $field): int|bool;
+    public function hexists($key, $field): mixed;
 
     /**
     * @param string $key

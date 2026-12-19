@@ -27,6 +27,12 @@ class PredisClient extends Client implements RedisClientInterface
         return true;
     }
 
+
+    #[\Override]
+    public function disconnect() {
+        parent::disconnect();
+    }
+
     /**
      * this should not be called in theory...
      *
@@ -116,7 +122,7 @@ class PredisClient extends Client implements RedisClientInterface
     * @param string $key
     * @param int $ttl
     */
-    public function expire($key, $ttl): int|bool
+    public function expire($key, $ttl): int
     {
         return parent::expire($key, $ttl);
     }
@@ -146,7 +152,7 @@ class PredisClient extends Client implements RedisClientInterface
     * @param string $field
      * @return int|bool
      */
-    public function hexists($key, $field): int|bool
+    public function hexists($key, $field): int
     {
         return parent::hexists($key, $field);
     }
