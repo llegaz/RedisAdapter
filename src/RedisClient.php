@@ -116,7 +116,7 @@ class RedisClient extends Redis implements RedisClientInterface
     * @param int $ttl
      * @return int|bool
      */
-    public function expire($key, $ttl): int|bool
+    public function expire($key, $ttl, ?string $mode = null): Redis|bool
     {
         return parent::expire($key, $ttl);
     }
@@ -148,7 +148,7 @@ class RedisClient extends Redis implements RedisClientInterface
     * @param string $field
      * @return int|bool
      */
-    public function hexists($key, $field): int|bool
+    public function hexists($key, $field): bool|Redis
     {
         return parent::hexists($key, $field);
     }
@@ -157,7 +157,7 @@ class RedisClient extends Redis implements RedisClientInterface
     * @param string $key
      * @return int
      */
-    public function incr($key): int
+    public function incr($key, int $by = 1): Redis|int|false
     {
         return parent::incr($key);
     }

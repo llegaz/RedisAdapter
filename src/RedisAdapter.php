@@ -127,6 +127,8 @@ class RedisAdapter implements LoggerAwareInterface
 
     /**
      * I know it's useless but I want it like this ! (maybe I'm Javascript ??!)
+     * 
+     * => persistent connections in worker context are never called
      */
     public function __destruct()
     {
