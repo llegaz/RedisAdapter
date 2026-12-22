@@ -8,6 +8,7 @@ use LLegaz\Redis\Exception\ConnectionLostException;
 use LLegaz\Redis\Exception\LocalIntegrityException;
 use LLegaz\Redis\Exception\UnexpectedException;
 use LLegaz\Redis\Logger\DebugLogger;
+use LLegaz\Redis\Utils\{Utils, Paths};
 use LogicException;
 use Predis\Response\Status;
 use Psr\Log\LoggerAwareInterface;
@@ -366,15 +367,17 @@ class RedisAdapter implements LoggerAwareInterface
     protected function formatException(Throwable $t): void
     {
         $debug = '';
+        $file = Paths::shorten($t->getFile()); // called first for Paths::init
         if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
-            $debug = PHP_EOL . $t->getTraceAsString();
+            $debug = PHP_EOL . Paths::shortenInText($t->getTraceAsString());
         }
-        /**
-         * @todo sprintf this
-         */
-        $this->lastErrorMsg = $debug . PHP_EOL . PHP_EOL .
-            $t::class . ' was thrown at ' . $t->getFile() .
-            ' line ' . $t->getLine() . PHP_EOL . $t->getMessage();
+        $this->lastErrorMsg = $debug . PHP_EOL . PHP_EOL . sprintf(
+            '%s was thrown in %s at line %s \n with message:\n :',
+            $t::class,
+            $file,
+            $t->getLine(),
+            $t->getMessage()
+        );
 
         if ($this->logger) {
             $this->logger->log('Error', $this->lastErrorMsg);
