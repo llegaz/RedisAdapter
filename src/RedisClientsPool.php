@@ -61,7 +61,7 @@ class RedisClientsPool
     {
         if (!self::$init) {
             register_shutdown_function([self::class, 'cleanup']);
-            self::$isRedis = in_array('redis', get_loaded_extensions());
+            self::$isRedis = class_exists('\Redis') && in_array('redis', get_loaded_extensions());
             self::$init = true;
         }
     }
