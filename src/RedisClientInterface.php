@@ -48,13 +48,6 @@ interface RedisClientInterface
 
     /**
     * @param string $key
-    * @param int $ttl
-     * @return int|bool
-     */
-    public function expire($key, $ttl): mixed;
-
-    /**
-    * @param string $key
     * @param string $field
      * @return string|null|false
      */
