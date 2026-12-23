@@ -387,6 +387,11 @@ class RedisAdapter implements LoggerAwareInterface
         }
     }
 
+    public function mset(array $data, ?int $ttl = null): bool
+    {
+        return $this->client->multipleSet($data, $ttl);
+    }
+
     /**
      * 
      * @param type $key
@@ -394,10 +399,29 @@ class RedisAdapter implements LoggerAwareInterface
      * @param string|null $mode redis version >7.0 flags ('NX', 'XX', 'GT', 'LT').
      * @return bool
      */
-    public function expire($key, $ttl, ?string $mode = null): bool
+    public function expire(string $key, int $ttl, ?string $mode = null): bool
     {
         $ret = $this->client->expire($key, $ttl);
         if ($ret === 0 || $ret === false) {
+            $ret = false;
+        } else {
+            $ret = true;
+        }
+
+        return $ret;
+    }
+
+    public function incr(string $key, int $by = 1): bool
+    {
+        if ($by === 1) {
+            $ret = $this->client->incr($key);
+        } elseif ($this->client->toString() === RedisClientInterface::PHP_REDIS) {
+            $ret = $this->client->incrBy($key, $by);
+        } else {
+            $ret = $this->client->incrby($key, $by);
+        }
+        
+        if ($ret < 1 || $ret === false) {
             $ret = false;
         } else {
             $ret = true;

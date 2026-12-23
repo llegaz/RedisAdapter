@@ -113,38 +113,6 @@ class RedisClient extends Redis implements RedisClientInterface
 
     /**
     * @param string $key
-    * @param string $field
-     * @return string|null|false
-     */
-    public function hget($key, $field): ?string
-    {
-        $result = parent::hget($key, $field);
-
-        return $result === false ? null : $result;
-    }
-
-    /**
-    * @param string $key
-    * @param string $fields
-     * @return array|false
-     */
-    public function hmget($key, $fields): array|false
-    {
-        return parent::hmget($key, $fields);
-    }
-
-    /**
-    * @param string $key
-    * @param string $field
-     * @return int|bool
-     */
-    public function hexists($key, $field): bool|Redis
-    {
-        return parent::hexists($key, $field);
-    }
-
-    /**
-    * @param string $key
      * @return int
      */
     public function incr($key, int $by = 1): Redis|int|false

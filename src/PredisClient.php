@@ -121,36 +121,6 @@ class PredisClient extends Client implements RedisClientInterface
 
     /**
     * @param string $key
-    * @param string $field
-     * @return string|null|false
-     */
-    public function hget($key, $field): ?string
-    {
-        return parent::hget($key, $field);
-    }
-
-    /**
-    * @param string $key
-    * @param string $fields
-     * @return array|false
-     */
-    public function hmget($key, $fields): array|false
-    {
-        return parent::hmget($key, $fields);
-    }
-
-    /**
-    * @param string $key
-    * @param string $field
-     * @return int|bool
-     */
-    public function hexists($key, $field): int
-    {
-        return parent::hexists($key, $field);
-    }
-
-    /**
-    * @param string $key
      * @return int
      */
     /*public function incr($key): int
