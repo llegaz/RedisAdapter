@@ -61,10 +61,10 @@
         },
         "policy": {
             "advisories": {
-                "ignore-id": [
-                    "PKSA-b567-hr8h-6y87",
-                    "PKSA-f9j7-4qg7-xnh7"
-                ]
+                "ignore-id": {
+                    "PKSA-b567-hr8h-6y87": "MONITOR is NOT used",
+                    "PKSA-f9j7-4qg7-xnh7": "we do not handle cluster nor replica"
+                }
             }
         }
     }
