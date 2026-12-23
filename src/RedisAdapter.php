@@ -8,7 +8,7 @@ use LLegaz\Redis\Exception\ConnectionLostException;
 use LLegaz\Redis\Exception\LocalIntegrityException;
 use LLegaz\Redis\Exception\UnexpectedException;
 use LLegaz\Redis\Logger\DebugLogger;
-use LLegaz\Redis\Utils\{Utils, Paths};
+use LLegaz\Redis\Utils\Paths;
 use LogicException;
 use Predis\Response\Status;
 use Psr\Log\LoggerAwareInterface;
@@ -128,7 +128,7 @@ class RedisAdapter implements LoggerAwareInterface
 
     /**
      * I know it's useless but I want it like this ! (maybe I'm Javascript ??!)
-     * 
+     *
      * => persistent connections in worker context are never called
      */
     public function __destruct()
@@ -369,10 +369,13 @@ class RedisAdapter implements LoggerAwareInterface
         $debug = '';
         $file = Paths::shorten($t->getFile()); // called first for Paths::init
         if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
-            $debug = PHP_EOL . Paths::shortenInText($t->getTraceAsString());
+            $debug = PHP_EOL . '[---STACK TRACE---]' . PHP_EOL .
+                Paths::shortenInText($t->getTraceAsString()) .
+                PHP_EOL . '[---STACK TRACE---]' . PHP_EOL;
         }
-        $this->lastErrorMsg = $debug . PHP_EOL . PHP_EOL . sprintf(
-            '%s was thrown in %s at line %s \n with message:\n :',
+        $this->lastErrorMsg = sprintf(
+            '%s' . PHP_EOL . '%s was thrown in %s at line %s' . PHP_EOL . 'with message:' . PHP_EOL . '%s',
+            $debug,
             $t::class,
             $file,
             $t->getLine(),

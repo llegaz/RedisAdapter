@@ -84,7 +84,7 @@ interface RedisClientInterface
 
     /**
      * Add one or more members
-     * 
+     *
      * @param string $key
      * @param array<string|int, mixed> $members
      * @return int
@@ -93,7 +93,7 @@ interface RedisClientInterface
 
     /**
      * Remove one or more members
-     * 
+     *
      * @param string $key
      * @param array<string|int, mixed> $members
      * @return int
@@ -102,7 +102,7 @@ interface RedisClientInterface
 
     /**
      * Return all members
-     * 
+     *
      * @param string $key
      * @return array the set members
      */
@@ -110,7 +110,7 @@ interface RedisClientInterface
 
     /**
      * Check if a member exists
-     * 
+     *
      * @param string $key
      * @param mixed $member
      * @return bool
@@ -119,7 +119,7 @@ interface RedisClientInterface
 
     /**
      * Count members
-     * 
+     *
      * @param string $key
      * @return int
      */

@@ -34,7 +34,7 @@ class Utils
     }
 
     public static function formatException(\Throwable $e): array
- {
+    {
         $out = [];
         for ($x = $e; $x !== null; $x = $x->getPrevious()) {
             $out[] = [
@@ -43,8 +43,8 @@ class Utils
                 'message' => Paths::shortenInText($x->getMessage()),
                 'line' => $x->getLine(),
                 'trace' => array_map(
-                        fn(array $f) => ['file' => isset($f['file']) ? Paths::shorten($f['file']) : null] + $f,
-                        $x->getTrace(),
+                    fn (array $f) => ['file' => isset($f['file']) ? Paths::shorten($f['file']) : null] + $f,
+                    $x->getTrace(),
                 ),
             ];
         }
