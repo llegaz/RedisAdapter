@@ -393,7 +393,7 @@ class RedisAdapter implements LoggerAwareInterface
     }
 
     /**
-     * 
+     *
      * @param type $key
      * @param type $ttl
      * @param string|null $mode redis version >7.0 flags ('NX', 'XX', 'GT', 'LT').
@@ -420,7 +420,7 @@ class RedisAdapter implements LoggerAwareInterface
         } else {
             $ret = $this->client->incrby($key, $by);
         }
-        
+
         if ($ret < 1 || $ret === false) {
             $ret = false;
         } else {
