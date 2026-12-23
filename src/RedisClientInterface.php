@@ -51,21 +51,21 @@ interface RedisClientInterface
     * @param string $field
      * @return string|null|false
      */
-    public function hget($key, $field): string|null|false;
+    //public function hget($key, $field): string|null|false;
 
     /**
     * @param string $key
     * @param string $fields
      * @return array|false
      */
-    public function hmget($key, $fields): array|false;
+    //public function hmget($key, $fields): array|false;
 
     /**
     * @param string $key
     * @param string $field
      * @return int|bool
      */
-    public function hexists($key, $field): mixed;
+    //public function hexists($key, $field): mixed;
 
     /**
     * @param string $key
