@@ -121,15 +121,6 @@ class PredisClient extends Client implements RedisClientInterface
 
     /**
     * @param string $key
-    * @param int $ttl
-    */
-    public function expire($key, $ttl): int
-    {
-        return parent::expire($key, $ttl);
-    }
-
-    /**
-    * @param string $key
     * @param string $field
      * @return string|null|false
      */

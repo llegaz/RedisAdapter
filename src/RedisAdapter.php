@@ -388,6 +388,25 @@ class RedisAdapter implements LoggerAwareInterface
     }
 
     /**
+     * 
+     * @param type $key
+     * @param type $ttl
+     * @param string|null $mode redis version >7.0 flags ('NX', 'XX', 'GT', 'LT').
+     * @return bool
+     */
+    public function expire($key, $ttl, ?string $mode = null): bool
+    {
+        $ret = $this->client->expire($key, $ttl);
+        if ($ret === 0 || $ret === false) {
+            $ret = false;
+        } else {
+            $ret = true;
+        }
+
+        return $ret;
+    }
+
+    /**
      * check the client <b>connection</b> ID stored by remote Redis server
      *
      * @param mixed $mixed
