@@ -29,7 +29,8 @@ class PredisClient extends Client implements RedisClientInterface
 
 
     #[\Override]
-    public function disconnect() {
+    public function disconnect()
+    {
         parent::disconnect();
     }
 
@@ -171,19 +172,19 @@ class PredisClient extends Client implements RedisClientInterface
     }
 
     public function scard(string $key): int {
-        
+
     }
 
     public function sismember(string $key, mixed $member): bool {
-        
+
     }
 
     public function smembers(string $key): array {
-        
+
     }
 
     public function srem(string $key, array $members): int {
-        
+
     }*/
 
 }
