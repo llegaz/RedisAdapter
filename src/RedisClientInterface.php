@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace LLegaz\Redis;
 
 /**
+ * This interface describe redis clients. Below some phpstan hints encompassing both Redis class (php-redis ext)
+ * and predis/predis implementations.
  * 
- * @method mixed hexists(mixed ...$args)
- * @method mixed hmget(mixed ...$args)
- * @method mixed mget(mixed ...$args)
- * @method mixed hget(mixed ...$args)
- * @method mixed get(mixed ...$args)
- * @method mixed hmset(mixed ...$args)
- * @method mixed mset(mixed ...$args)
- * @method mixed hset(mixed ...$args)
- * @method mixed set(mixed ...$args)
- * @method mixed exists(mixed ...$args)
- * @method mixed flushAll(mixed ...$args)
- * @method mixed flushdb(mixed ...$args)
- * @method mixed del(mixed ...$args)
+ * @method int|bool|\Redis     hexists(string $key, string $field)
+ * @method array|false|\Redis  hmget(string $key, array $fields)
+ * @method array|false|\Redis  mget(array $keys)
+ * @method mixed               hget(string $key, string $field)
+ * @method mixed               get(string $key)
+ * @method mixed               hmset(string $key, array $dictionary)
+ * @method mixed               mset(array $dictionary)
+ * @method int|false|\Redis    hset(string $key, string $field, string $value)
+ * @method mixed               set(string $key, mixed $value, mixed ...$options)
+ * @method int|bool|\Redis     exists(string $key)
+ * @method mixed               flushAll()
+ * @method mixed               flushdb()
+ * @method int|false|\Redis    del(array|string $keys, string ...$otherKeys)
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
