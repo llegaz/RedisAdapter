@@ -5,6 +5,20 @@ declare(strict_types=1);
 namespace LLegaz\Redis;
 
 /**
+ * 
+ * @method mixed hexists(mixed ...$args)
+ * @method mixed hmget(mixed ...$args)
+ * @method mixed mget(mixed ...$args)
+ * @method mixed hget(mixed ...$args)
+ * @method mixed get(mixed ...$args)
+ * @method mixed hmset(mixed ...$args)
+ * @method mixed mset(mixed ...$args)
+ * @method mixed hset(mixed ...$args)
+ * @method mixed set(mixed ...$args)
+ * @method mixed exists(mixed ...$args)
+ * @method mixed flushAll(mixed ...$args)
+ * @method mixed flushdb(mixed ...$args)
+ * @method mixed del(mixed ...$args)
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
