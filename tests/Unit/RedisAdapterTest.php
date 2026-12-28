@@ -23,6 +23,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
 {
     protected RedisClientInterface $predisClient;
 
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -55,11 +56,6 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         \LLegaz\Redis\RedisClientsPool::setOracle($this->defaults);
         $this->assertDefaultContext();
 
-        // if our class is not in paranoid mode the calls flow isn't the same
-        if (!$this->redisAdapter->amiParanoid()) {
-            $this->OneLessCall = 1;
-        }
-
         if (!TestState::$adapterClassDisplayed) {
             TestState::$adapterClassDisplayed = true;
             fwrite(STDERR, PHP_EOL);
@@ -67,6 +63,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         }
     }
 
+    #[\Override]
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -84,6 +81,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
                 ->method('ping')
                 ->willReturn(new Status('PONG'))
         ;
+
         $this->assertTrue($this->redisAdapter->isConnected());
         $this->assertDefaultContext();
     }
@@ -94,6 +92,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
                 ->method('select')
                 ->willReturn(new Status('OK'))
         ;
+
         $this->assertTrue($this->redisAdapter->selectDatabase(42));
         $this->assertNotDefaultContext();
     }
@@ -105,6 +104,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
             ->with('list')
             ->willReturn([])
         ;
+
         $this->assertTrue(is_array($this->redisAdapter->clientList()));
         $this->assertDefaultContext();
     }
@@ -118,6 +118,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
             ->method('ping')
             ->willThrowException(new \Exception('Tests suite\'s Exception'))
         ;
+
         $this->expectException(ConnectionLostException::class);
         $this->redisAdapter->selectDatabase(42);
     }
@@ -131,6 +132,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
             ->method('select')
             ->willThrowException(new \Exception('Tests suite\'s Exception'))
         ;
+
         $this->expectException(UnexpectedException::class);
         $this->redisAdapter->selectDatabase(42);
     }
@@ -153,6 +155,7 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
             ->method('ping')
             ->willThrowException(new \Exception('Tests suite\'s Exception'))
         ;
+
         $this->expectException(ConnectionLostException::class);
         $this->redisAdapter->clientList();
     }
@@ -167,59 +170,45 @@ class RedisAdapterTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
             ->with('list')
             ->willThrowException(new \Exception('Tests suite\'s Exception'))
         ;
+
         $this->expectException(UnexpectedException::class);
         $this->redisAdapter->clientList();
     }
 
-    /**
-     * @todo mb rework this (id vs client_id)
-     * rework $this->assertTrue($this->redisAdapter->checkRedisClientId());
-     */
     public function testCheckIntegrity()
     {
-        $a = [];
-        $this->assertEquals(1, array_push($a, ['id' => 1337, 'db' => 0, 'cmd' => 'client']));
-        $this->predisClient->expects($this->exactly(2 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willReturn($a)
+        $this->predisClient->expects($this->once())
+            ->method('select')
+            ->with(0)
+            ->willReturn(true)
         ;
         $this->assertTrue($this->redisAdapter->checkIntegrity());
-        $this->assertTrue($this->redisAdapter->checkRedisClientId());
         $this->assertDefaultContext();
     }
 
     public function testCheckIntegritySwitchDB()
     {
-        $a = [];
-        $this->assertEquals(1, array_push($a, ['id' => 1337, 'db' => 10, 'cmd' => 'client']));
-        $this->predisClient->expects($this->once())
+        $this->predisClient->expects($this->exactly(2))
                 ->method('select')
-                ->willReturn(new Status('OK'))
+                ->with(10)
+                ->willReturn(true)
         ;
         $this->assertTrue($this->redisAdapter->selectDatabase(10));
-        $this->predisClient->expects($this->exactly(1 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willReturn($a)
-        ;
         $this->assertTrue($this->redisAdapter->checkIntegrity());
         $this->assertNotDefaultContext();
     }
 
-    /**
-     * yes we could throw an exception from the later select too but it seems superfluous
-     */
     public function testCheckIntegrityException()
     {
-        $this->predisClient->expects($this->exactly(1 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willThrowException(new \Exception('Tests suite\'s Exception'))
-        ;
         if ($this->redisAdapter->amiParanoid()) {
             $this->assertFalse($this->redisAdapter->checkIntegrity());
         } else {
+            $this->predisClient->expects($this->once())
+                ->method('select')
+                ->with(0)
+                ->willThrowException(new \Exception('Tests suite\'s Exception'))
+            ;
+
             $this->assertTrue($this->redisAdapter->checkIntegrity());
         }
     }

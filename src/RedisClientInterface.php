@@ -7,7 +7,7 @@ namespace LLegaz\Redis;
 /**
  * This interface describe redis clients. Below some phpstan hints encompassing both Redis class (php-redis ext)
  * and predis/predis implementations.
- * 
+ *
  * @method int|bool|\Redis     hexists(string $key, string $field)
  * @method array|false|\Redis  hmget(string $key, array $fields)
  * @method array|false|\Redis  mget(array $keys)
