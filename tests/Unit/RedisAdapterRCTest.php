@@ -215,14 +215,14 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
     public function testCheckIntegrityException()
     {
         if ($this->redisAdapter->amiParanoid()) {
-            $this->assertFalse($this->redisAdapter->checkIntegrity());
-        } else {
             $this->redisClient->expects($this->once())
                 ->method('select')
                 ->with(0)
                 ->willThrowException(new \Exception('Tests suite\'s Exception'))
             ;
-
+            $this->assertFalse($this->redisAdapter->checkIntegrity());
+        } else {
+            $this->redisClient->expects($this->never())->method('select');
             $this->assertTrue($this->redisAdapter->checkIntegrity());
         }
     }
