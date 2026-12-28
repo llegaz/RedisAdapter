@@ -71,11 +71,6 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         \LLegaz\Redis\RedisClientsPool::setOracle($this->defaults);
         $this->assertDefaultContext();
 
-        // if our class is not in paranoid mode the calls flow isn't the same
-        if (!$this->redisAdapter->amiParanoid()) {
-            $this->OneLessCall = 1;
-        }
-
         if (!TestState::$adapterClassDisplayed) {
             TestState::$adapterClassDisplayed = true;
             fwrite(STDERR, PHP_EOL);
@@ -194,56 +189,40 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         $this->redisAdapter->clientList();
     }
 
-
-    /**
-     * @todo mb rework this (id vs client_id)
-     * rework $this->assertTrue($this->redisAdapter->checkRedisClientId());
-     */
     public function testCheckIntegrity()
     {
-        $a = [];
-        $this->assertEquals(1, array_push($a, ['id' => 1337, 'db' => 0, 'cmd' => 'client']));
-        $this->redisClient->expects($this->exactly(2 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willReturn($a)
+        $this->redisClient->expects($this->once())
+            ->method('select')
+            ->with(0)
+            ->willReturn(true)
         ;
         $this->assertTrue($this->redisAdapter->checkIntegrity());
-        $this->assertTrue($this->redisAdapter->checkRedisClientId());
         $this->assertDefaultContext();
     }
 
     public function testCheckIntegritySwitchDB()
     {
-        $a = [];
-        $this->assertEquals(1, array_push($a, ['id' => 1337, 'db' => 10, 'cmd' => 'client']));
-        $this->redisClient->expects($this->once())
+        $this->redisClient->expects($this->exactly(2))
                 ->method('select')
+                ->with(10)
                 ->willReturn(true)
         ;
         $this->assertTrue($this->redisAdapter->selectDatabase(10));
-        $this->redisClient->expects($this->exactly(1 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willReturn($a)
-        ;
         $this->assertTrue($this->redisAdapter->checkIntegrity());
         $this->assertNotDefaultContext();
     }
 
-    /**
-     * We could throw an exception from the later select too, but it seems superfluous.
-     */
     public function testCheckIntegrityException()
     {
-        $this->redisClient->expects($this->exactly(1 - $this->OneLessCall))
-            ->method('client')
-            ->with('list')
-            ->willThrowException(new \Exception('Tests suite\'s Exception'))
-        ;
         if ($this->redisAdapter->amiParanoid()) {
             $this->assertFalse($this->redisAdapter->checkIntegrity());
         } else {
+            $this->redisClient->expects($this->once())
+                ->method('select')
+                ->with(0)
+                ->willThrowException(new \Exception('Tests suite\'s Exception'))
+            ;
+
             $this->assertTrue($this->redisAdapter->checkIntegrity());
         }
     }
