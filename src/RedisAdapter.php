@@ -240,7 +240,7 @@ class RedisAdapter implements LoggerAwareInterface
     /**
      * constructor helper
      */
-    public static function createRedisAdapter(array $conf): self
+    public static function createRedisAdapter(array $conf): static
     {
         $host = $conf['host'] ?? RedisClientInterface::DEFAULTS['host'];
         $port = $conf['port'] ?? RedisClientInterface::DEFAULTS['port'];
@@ -253,37 +253,31 @@ class RedisAdapter implements LoggerAwareInterface
     }
 
     /**
-     * Check integrity between this adapter instance configuration context and
-     * our stored singleton of redis client
+     * Ensure the shared Redis client is on the database expected by this instance.
      *
-     * (see <b>RedisClientsPool</b> @class)
+     * The database is selected again rather than read from CLIENT LIST:
+     * SELECT is idempotent, cheaper, and only concerns our own connection.
      *
-     * @return bool
+     * Skipped (returns true) when paranoid mode does not apply.
+     *
+     * @return bool false if the database could not be selected (error is logged)
+     * @throws ConnectionLostException
      */
     public function checkIntegrity(): bool
     {
-        // performance hack
         if (!$this->amiParanoid()) {
-
             return true;
         }
 
-        // check if database is well synced from upon instance context and corresponding redis client singleton
         try {
-            if (!$this->checkRedisClientDB()) {
-
-                return $this->selectDatabase($this->context['database']);
-            }
-        } catch (ConnectionLostException $cle) {
-            throw $cle;
-        } catch (LogicException $le) {
-            $this->formatException($le);
+            return $this->selectDatabase($this->context['database']);
+        } catch (ConnectionLostException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            $this->formatException($e);
 
             return false;
         }
-
-        return true;
     }
 
     /**
@@ -291,6 +285,7 @@ class RedisAdapter implements LoggerAwareInterface
      *
      * return client context stored "remotely" on redis server
      *
+     * @deprecated no longer used by checkIntegrity(), will be removed in the next major version
      * @return array
      * @throws LogicException
      */
@@ -433,12 +428,13 @@ class RedisAdapter implements LoggerAwareInterface
     /**
      * check the client <b>connection</b> ID stored by remote Redis server
      *
+     * @deprecated no longer used by checkIntegrity(), will be removed in the next major version
      * @param mixed $mixed
      * @return bool
      */
     public function checkRedisClientId($mixed = null): bool
     {
-        if (!$mixed) {
+        if ($mixed === null) {
             $mixed = $this->getClientCtxtFromRemote()['id'];
         }
 
@@ -448,13 +444,14 @@ class RedisAdapter implements LoggerAwareInterface
     /**
      * check the client DB stored by remote Redis server
      *
+     * @deprecated no longer used by checkIntegrity(), will be removed in the next major version
      * @param mixed $mixed  the payload['db'] returned by CLIENT LIST command
      *                     (normally a string with predis, int with phpredis)
      * @return bool
      */
     public function checkRedisClientDB($mixed = null): bool
     {
-        if (!$mixed) {
+        if ($mixed === null) {
             $mixed = $this->getClientCtxtFromRemote()['db'];
         }
 
@@ -494,7 +491,7 @@ class RedisAdapter implements LoggerAwareInterface
      * @param RedisClientInterface $client php-redis or predis client
      * @return RedisAdapter
      */
-    public function setRedis(RedisClientInterface $client): self
+    public function setRedis(RedisClientInterface $client): static
     {
         $this->client = $client;
 
@@ -533,6 +530,7 @@ class RedisAdapter implements LoggerAwareInterface
         return intval($this->client->client('id'));
     }
 
+    #[\Override]
     public function setLogger(LoggerInterface $logger): void
     {
         $this->logger = $logger;
@@ -546,7 +544,7 @@ class RedisAdapter implements LoggerAwareInterface
      * @param bool $paranoid
      * @return self
      */
-    public function setParanoid(bool $paranoid = true): self
+    public function setParanoid(bool $paranoid = true): static
     {
         $this->paranoid = $paranoid;
 
