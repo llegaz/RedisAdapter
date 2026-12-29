@@ -70,6 +70,7 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         );
         \LLegaz\Redis\RedisClientsPool::setOracle($this->defaults);
         $this->assertDefaultContext();
+        //$this->redisAdapter->setParanoid(false);
 
         if (!TestState::$adapterClassDisplayed) {
             TestState::$adapterClassDisplayed = true;
@@ -191,22 +192,36 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
 
     public function testCheckIntegrity()
     {
-        $this->redisClient->expects($this->once())
-            ->method('select')
-            ->with(0)
-            ->willReturn(true)
-        ;
+        if ($this->redisAdapter->amiParanoid()) {
+            $this->redisClient->expects($this->once())
+                ->method('select')
+                ->with(0)
+                ->willReturn(true)
+            ;
+        } else {
+            $this->redisClient->expects($this->never())->method('select');
+        }
+
         $this->assertTrue($this->redisAdapter->checkIntegrity());
         $this->assertDefaultContext();
     }
 
     public function testCheckIntegritySwitchDB()
     {
-        $this->redisClient->expects($this->exactly(2))
-                ->method('select')
-                ->with(10)
-                ->willReturn(true)
-        ;
+        if ($this->redisAdapter->amiParanoid()) {
+            $this->redisClient->expects($this->exactly(2))
+                    ->method('select')
+                    ->with(10)
+                    ->willReturn(true)
+            ;
+        } else {
+            $this->redisClient->expects($this->once())
+                    ->method('select')
+                    ->with(10)
+                    ->willReturn(true)
+            ;
+        }
+
         $this->assertTrue($this->redisAdapter->selectDatabase(10));
         $this->assertTrue($this->redisAdapter->checkIntegrity());
         $this->assertNotDefaultContext();
