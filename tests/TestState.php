@@ -13,5 +13,5 @@ namespace LLegaz\Redis\Tests;
  */
 class TestState
 {
-    public static $adapterClassDisplayed = false;
+    public static bool $adapterClassDisplayed = false;
 }
