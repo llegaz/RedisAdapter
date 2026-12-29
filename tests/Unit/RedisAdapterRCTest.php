@@ -10,7 +10,6 @@ use LLegaz\Redis\Logger\NullLogger;
 use LLegaz\Redis\RedisAdapter as SUT;
 use LLegaz\Redis\RedisClient;
 use LLegaz\Redis\RedisClientInterface;
-use LLegaz\Redis\Tests\TestState;
 
 /**
  * RC = Redis client instead of predis
@@ -71,12 +70,6 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         \LLegaz\Redis\RedisClientsPool::setOracle($this->defaults);
         $this->assertDefaultContext();
         //$this->redisAdapter->setParanoid(false);
-
-        if (!TestState::$adapterClassDisplayed) {
-            TestState::$adapterClassDisplayed = true;
-            fwrite(STDERR, PHP_EOL);
-            dump($this->redisAdapter->getRedis()->toString() . ' adapter used.');
-        }
     }
 
     protected function tearDown(): void
@@ -242,6 +235,7 @@ class RedisAdapterRCTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
         }
     }
 
+    #[\Override]
     protected function getSelfClient(): RedisClientInterface
     {
         return $this->redisClient;

@@ -6,11 +6,12 @@ namespace LLegaz\Redis\Tests;
 
 use LLegaz\Redis\RedisAdapter as SUT;
 use LLegaz\Redis\RedisClientInterface;
+use PHPUnit\Framework\TestCase;
 
 /**
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
-abstract class RedisAdapterTestBase extends \PHPUnit\Framework\TestCase
+abstract class RedisAdapterTestBase extends TestCase
 {
     /** @var RedisAdapter */
     protected SUT $redisAdapter;
@@ -48,6 +49,15 @@ abstract class RedisAdapterTestBase extends \PHPUnit\Framework\TestCase
     protected function assertNotDefaultContext()
     {
         $this->assertNotEquals($this->defaults, $this->redisAdapter->getContext());
+    }
+
+    public function testPrintRedisClient()
+    {
+        if (!TestState::$adapterClassDisplayed) {
+            TestState::$adapterClassDisplayed = true;
+            fwrite(STDERR, PHP_EOL);
+            dump($this->getSelfClient()->toString() . ' adapter used.');
+        }
     }
 
     abstract protected function getSelfClient(): RedisClientInterface;
