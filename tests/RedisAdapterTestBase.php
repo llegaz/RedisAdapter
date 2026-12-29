@@ -18,6 +18,7 @@ abstract class RedisAdapterTestBase extends TestCase
 
     protected array $defaults = [];
 
+    #[\Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -58,6 +59,7 @@ abstract class RedisAdapterTestBase extends TestCase
             fwrite(STDERR, PHP_EOL);
             dump($this->getSelfClient()->toString() . ' adapter used.');
         }
+        $this->assertTrue(TestState::$adapterClassDisplayed);
     }
 
     abstract protected function getSelfClient(): RedisClientInterface;
