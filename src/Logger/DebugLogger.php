@@ -15,6 +15,7 @@ use Throwable;
  */
 class DebugLogger extends AbstractLogger
 {
+    #[\Override]
     public function log($level, string|\Stringable $message, mixed $context = []): void
     {
         try {
