@@ -362,23 +362,35 @@ class RedisAdapter implements LoggerAwareInterface
     protected function formatException(Throwable $t): void
     {
         $debug = '';
-        $file = Paths::shorten($t->getFile()); // called first for Paths::init
-        if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
-            $debug = PHP_EOL . '[---STACK TRACE---]' . PHP_EOL .
-                Paths::shortenInText($t->getTraceAsString()) .
-                PHP_EOL . '[---STACK TRACE---]' . PHP_EOL;
-        }
-        $this->lastErrorMsg = sprintf(
-            '%s' . PHP_EOL . '%s was thrown in %s at line %s' . PHP_EOL . 'with message:' . PHP_EOL . '%s',
-            $debug,
-            $t::class,
-            $file,
-            $t->getLine(),
-            $t->getMessage()
-        );
 
-        if ($this->logger) {
-            $this->logger->log('Error', $this->lastErrorMsg);
+        try {
+            $file = Paths::shorten($t->getFile()); // called first for Paths::init
+            if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
+                $debug = PHP_EOL . '[---STACK TRACE---]' . PHP_EOL .
+                    Paths::shortenInText($t->getTraceAsString()) .
+                    PHP_EOL . '[---STACK TRACE---]' . PHP_EOL;
+            }
+            $this->lastErrorMsg = sprintf(
+                '%s' . PHP_EOL . '%s was thrown in %s at line %s' . PHP_EOL . 'with message:' . PHP_EOL . '%s',
+                $debug,
+                $t::class,
+                $file,
+                $t->getLine(),
+                $t->getMessage()
+            );
+
+            if ($this->logger) {
+
+                $this->logger->log('Error', $this->lastErrorMsg);
+
+            }
+        } catch (\Throwable $t) {
+            error_log(sprintf(
+                '[warning] formatException, logger HS : %s: %s | erreur d\'origine : %s',
+                $t::class,
+                $t->getMessage(),
+                $this->lastErrorMsg
+            ));
         }
     }
 
