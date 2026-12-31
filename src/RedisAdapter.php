@@ -355,14 +355,14 @@ class RedisAdapter implements LoggerAwareInterface
     }
 
     /**
-     *@todo - maybe rework this
+     * - Never throws. -
      *
      * @param Throwable $t
      */
     protected function formatException(Throwable $t): void
     {
         $debug = '';
-
+        $this->lastErrorMsg = $t::class . ': ' . $t->getMessage();
         try {
             $file = Paths::shorten($t->getFile()); // called first for Paths::init
             if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
@@ -379,17 +379,15 @@ class RedisAdapter implements LoggerAwareInterface
                 $t->getMessage()
             );
 
-            if ($this->logger) {
-
-                $this->logger->log('Error', $this->lastErrorMsg);
-
-            }
-        } catch (\Throwable $t) {
+            $this->logger?->log('error', $this->lastErrorMsg);
+        } catch (Throwable $e) {
+            // logging must never break the cache
             error_log(sprintf(
-                '[warning] formatException, logger HS : %s: %s | erreur d\'origine : %s',
+                '[warning] formatException failed: %s: %s | original error: %s: %s',
+                $e::class,
+                $e->getMessage(),
                 $t::class,
-                $t->getMessage(),
-                $this->lastErrorMsg
+                $t->getMessage()
             ));
         }
     }
